@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function active() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && profile().status == 'active';
+    }
+    function isAdmin()  { return active() && profile().role == 'admin'; }
+    function canWrite() { return active() && (profile().role == 'admin' || profile().role == 'editor'); }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // Anyone may create their own profile, but only as a pending viewer,
+      // except the owner's verified email, which becomes the first admin.
+      allow create: if signedIn() && request.auth.uid == uid && (
+        (request.resource.data.role == 'viewer' && request.resource.data.status == 'pending')
+        ||
+        (request.auth.token.email == 'sohanmondal7540@gmail.com'
+          && request.auth.token.email_verified == true
+          && request.resource.data.role == 'admin'
+          && request.resource.data.status == 'active')
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    match /{col}/{id} {
+      allow read: if active() && col in ['expenses', 'investments', 'sales', 'cattle'];
+      allow write: if canWrite() && col in ['expenses', 'investments', 'sales', 'cattle'];
+    }
+  }
+}

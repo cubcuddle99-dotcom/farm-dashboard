@@ -1,0 +1,9 @@
+{
+  "appId": "com.sslae.farm",
+  "appName": "SS LAE",
+  "webDir": "www",
+  "server": {
+    "url": "https://cubcuddle99-dotcom.github.io/farm-dashboard/",
+    "androidScheme": "https"
+  }
+}

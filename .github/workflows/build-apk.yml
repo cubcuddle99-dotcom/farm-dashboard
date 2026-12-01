@@ -24,11 +24,20 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
       - name: Prepare web and icon folders
         run: |
+          echo "Files in repo root:"
+          ls -la
           mkdir -p www assets
           echo '<!doctype html><meta charset="utf-8"><title>SS LAE</title><p>Loading SS LAE...</p>' > www/index.html
-          convert icon-512.png -resize 1024x1024 assets/icon-only.png
+          if [ -f icon-only.png ]; then
+            cp icon-only.png assets/icon-only.png
+          else
+            convert icon-512.png -resize 1024x1024 assets/icon-only.png
+          fi
 
       - name: Add Android project
         run: npx cap add android

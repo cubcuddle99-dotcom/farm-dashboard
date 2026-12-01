@@ -1,0 +1,59 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Prepare web and icon folders
+        run: |
+          mkdir -p www assets
+          echo '<!doctype html><meta charset="utf-8"><title>SS LAE</title><p>Loading SS LAE...</p>' > www/index.html
+          convert icon-512.png -resize 1024x1024 assets/icon-only.png
+
+      - name: Add Android project
+        run: npx cap add android
+
+      - name: Generate app icons
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#0b2e20' --iconBackgroundColorDark '#0b2e20'
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk SS-LAE.apk
+
+      - name: Upload APK as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SS-LAE-apk
+          path: SS-LAE.apk
+
+      - name: Publish APK in Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: SS LAE APK ${{ github.run_number }}
+          files: SS-LAE.apk

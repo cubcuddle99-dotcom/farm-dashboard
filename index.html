@@ -234,7 +234,7 @@ const paint=()=>{if(!document.activeElement||!document.activeElement.closest("fo
 const stat=()=>{const ti=sum(S.investments,"amt"),te=sum(S.expenses,"amt"),ts=sum(S.sales,"price");return{ti,te,ts,cb:ti-te+ts,np:ts-te}};
 const kpi=(l,v,i,kc,c,k)=>`<div class="card kpi" style="--kc:${kc}"><span class="ki">${ic(i,22)}</span><div><div class="l">${l}</div><div class="v ${c||""}" data-k="${k}" data-cnt="${v}">${M(v)}</div></div></div>`;
 function countUp(){if(S.anim)S.cv={};S.cv=S.cv||{};document.querySelectorAll("[data-cnt]").forEach(el=>{const k=el.dataset.k,to=+el.dataset.cnt,from=S.cv[k]==null?0:S.cv[k];S.cv[k]=to;if(from===to||matchMedia("(prefers-reduced-motion:reduce)").matches)return;el.textContent=M(from);const t0=performance.now(),D=900,f=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);el.textContent=M(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
-const sh=v=>v>=1000?n(Math.round(v/1000))+"k":n(Math.round(v));
+const sh=v=>v>=1000?n(Math.round(v/1000))+(L==="bn"?"হা":"k"):n(Math.round(v));
 function chart(){if(!S.expenses.length)return none();const by={};S.expenses.forEach(e=>{const m=(e.d||"").slice(0,7);if(m)(by[m]=by[m]||{})[e.cat]=((by[m]||{})[e.cat]||0)+(+e.amt||0)});
 const ks=Object.keys(by).sort();let[y,m]=ks[0].split("-").map(Number);const end=ks[ks.length-1],ms=[];for(;;){const k=y+"-"+String(m).padStart(2,"0");ms.push(k);if(k>=end)break;if(++m>12){m=1;y++}}
 const tot=ms.map(k=>Object.values(by[k]||{}).reduce((a,b)=>a+b,0)),mx=Math.max(...tot,1),W=Math.max(ms.length*40+56,320),H=214,B=34,T=18,CH=H-B-T-8;let g="";
